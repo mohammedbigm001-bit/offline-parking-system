@@ -186,3 +186,108 @@ class DatabaseManager:
         rows = [dict(row) for row in cursor.fetchall()]
         conn.close()
         return rows
+
+    # --- دوال الاشتراكات ---
+    def get_all_subscriptions(self):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM subscriptions ORDER BY id DESC")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return rows
+
+    def upsert_subscription(self, plate_number, owner_name, phone, months):
+        from datetime import datetime, timedelta
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        plate = plate_number.strip().upper()
+        start_dt = datetime.now()
+        end_dt = start_dt + timedelta(days=30 * int(months))
+        start_str = start_dt.strftime("%Y-%m-%d")
+        end_str = end_dt.strftime("%Y-%m-%d")
+
+        cursor.execute("SELECT id FROM subscriptions WHERE UPPER(plate_number) = ?", (plate,))
+        existing = cursor.fetchone()
+        if existing:
+            cursor.execute("""
+                UPDATE subscriptions 
+                SET owner_name = ?, phone = ?, start_date = ?, end_date = ?, is_active = 1
+                WHERE id = ?
+            """, (owner_name, phone, start_str, end_str, existing["id"]))
+        else:
+            cursor.execute("""
+                INSERT INTO subscriptions (plate_number, owner_name, phone, start_date, end_date, is_active)
+                VALUES (?, ?, ?, ?, ?, 1)
+            """, (plate, owner_name, phone, start_str, end_str))
+        conn.commit()
+        conn.close()
+
+    def toggle_subscription_status(self, sub_id, new_status):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("UPDATE subscriptions SET is_active = ? WHERE id = ?", (new_status, sub_id))
+        conn.commit()
+        conn.close()
+
+    # --- دوال التقارير ---
+    def get_completed_tickets(self):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT t.*, s.spot_code, u.full_name AS cashier_name
+            FROM tickets t
+            JOIN parking_spots s ON t.spot_id = s.id
+            JOIN users u ON t.cashier_id = u.id
+            WHERE t.payment_status != 'Pending'
+            ORDER BY t.exit_time DESC
+        """)
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return rows
+
+    # --- دوال إعدادات الأدمن ---
+    def update_bank_settings(self, bank_name, beneficiary_name, account_number, is_active):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE bank_settings 
+            SET bank_name = ?, beneficiary_name = ?, account_number = ?, is_active = ?
+            WHERE id = (SELECT id FROM bank_settings LIMIT 1)
+        """, (bank_name, beneficiary_name, account_number, 1 if is_active else 0))
+        conn.commit()
+        conn.close()
+
+    def get_all_pricing(self):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM pricing_rules")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return rows
+
+    def update_pricing_rule(self, vehicle_type, first_hr, extra_hr, daily_max):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE pricing_rules 
+            SET first_hour_rate = ?, extra_hour_rate = ?, daily_max_rate = ?
+            WHERE vehicle_type = ?
+        """, (float(first_hr), float(extra_hr), float(daily_max), vehicle_type))
+        conn.commit()
+        conn.close()
+
+    def add_user(self, username, password, role, full_name):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        try:
+            pass_hash = hashlib.sha256(password.encode()).hexdigest()
+            cursor.execute(
+                "INSERT INTO users (username, password_hash, role, full_name) VALUES (?, ?, ?, ?)",
+                (username.strip(), pass_hash, role, full_name.strip())
+            )
+            conn.commit()
+            conn.close()
+            return True
+        except sqlite3.IntegrityError:
+            conn.close()
+            return False
