@@ -1,0 +1,12 @@
+{
+  "app_title": "نظام إدارة مواقف السيارات",
+  "login_title": "تسجيل الدخول للنظام",
+  "login_subtitle": "أدخل بيانات الحساب للمتابعة",
+  "username": "اسم المستخدم",
+  "password": "كلمة المرور",
+  "login_btn": "دخول",
+  "switch_lang": "English",
+  "error_empty_fields": "يرجى إدخال اسم المستخدم وكلمة المرور",
+  "error_invalid_login": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "welcome_msg": "مرحباً بك،"
+}

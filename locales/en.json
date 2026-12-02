@@ -1,0 +1,12 @@
+{
+  "app_title": "Parking Management System",
+  "login_title": "System Login",
+  "login_subtitle": "Enter your credentials to continue",
+  "username": "Username",
+  "password": "Password",
+  "login_btn": "Login",
+  "switch_lang": "العربية",
+  "error_empty_fields": "Please enter both username and password",
+  "error_invalid_login": "Invalid username or password",
+  "welcome_msg": "Welcome,"
+}
