@@ -8,5 +8,21 @@
   "switch_lang": "English",
   "error_empty_fields": "يرجى إدخال اسم المستخدم وكلمة المرور",
   "error_invalid_login": "اسم المستخدم أو كلمة المرور غير صحيحة",
-  "welcome_msg": "مرحباً بك،"
+  "welcome_msg": "مرحباً،",
+  "nav_dashboard": "خريطة المواقف",
+  "nav_checkin": "دخول مركبة (+)",
+  "nav_checkout": "خروج ومحاسبة ($)",
+  "nav_subscriptions": "الاشتراكات",
+  "nav_reports": "التقارير والورديات",
+  "nav_settings": "الإعدادات والحساب البنكي",
+  "logout": "تسجيل الخروج",
+  "total_spots": "إجمالي المواقف",
+  "available_spots": "المواقف المتاحة",
+  "occupied_spots": "المواقف المشغولة",
+  "today_revenue": "إيراد اليوم",
+  "spot_available": "متاح",
+  "spot_occupied": "مشغول",
+  "spot_reserved": "محجوز",
+  "refresh": "تحديث البيانات",
+  "coming_soon": "هذه الواجهة قيد التطوير في المرحلة القادمة"
 }

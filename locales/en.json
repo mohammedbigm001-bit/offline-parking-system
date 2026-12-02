@@ -8,5 +8,21 @@
   "switch_lang": "العربية",
   "error_empty_fields": "Please enter both username and password",
   "error_invalid_login": "Invalid username or password",
-  "welcome_msg": "Welcome,"
+  "welcome_msg": "Welcome,",
+  "nav_dashboard": "Parking Map",
+  "nav_checkin": "Vehicle Check-In (+)",
+  "nav_checkout": "Check-Out & Pay ($)",
+  "nav_subscriptions": "Subscriptions",
+  "nav_reports": "Reports & Shifts",
+  "nav_settings": "Settings & Bank Info",
+  "logout": "Logout",
+  "total_spots": "Total Spots",
+  "available_spots": "Available Spots",
+  "occupied_spots": "Occupied Spots",
+  "today_revenue": "Today's Revenue",
+  "spot_available": "Available",
+  "spot_occupied": "Occupied",
+  "spot_reserved": "Reserved",
+  "refresh": "Refresh",
+  "coming_soon": "This view will be implemented in the next step"
 }

@@ -145,3 +145,44 @@ class DatabaseManager:
         user = cursor.fetchone()
         conn.close()
         return dict(user) if user else None
+
+    def get_dashboard_stats(self):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT COUNT(*) FROM parking_spots")
+        total = cursor.fetchone()[0]
+        
+        cursor.execute("SELECT COUNT(*) FROM parking_spots WHERE status = 'Available'")
+        available = cursor.fetchone()[0]
+        
+        cursor.execute("SELECT COUNT(*) FROM parking_spots WHERE status = 'Occupied'")
+        occupied = cursor.fetchone()[0]
+        
+        cursor.execute("""
+            SELECT COALESCE(SUM(total_amount), 0) 
+            FROM tickets 
+            WHERE payment_status = 'Paid' AND date(exit_time) = date('now', 'localtime')
+        """)
+        revenue = cursor.fetchone()[0]
+        
+        conn.close()
+        return {
+            "total": total,
+            "available": available,
+            "occupied": occupied,
+            "revenue": revenue
+        }
+
+    def get_all_spots_with_active_tickets(self):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT s.*, t.plate_number, t.ticket_code, t.entry_time
+            FROM parking_spots s
+            LEFT JOIN tickets t ON s.id = t.spot_id AND t.payment_status = 'Pending'
+            ORDER BY s.zone, s.spot_code
+        """)
+        rows = [dict(row) for row in cursor.fetchall()]
+        conn.close()
+        return rows
